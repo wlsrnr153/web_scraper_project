@@ -1,36 +1,156 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 웹 스크래핑 도구
 
-## Getting Started
+인터넷 사이트에서 게시글 목록을 찾아 각 게시글에 들어가서 판매자 정보, 가격, 물품 정보를 수집하고 엑셀 파일로 일자별 시트로 구분하여 저장하는 파이썬 프로그램입니다.
 
-First, run the development server:
+## 주요 기능
 
+### 1. 자동 게시글 탐지
+- **게시글 링크 자동 수집**: 메인 페이지에서 게시글 링크를 자동으로 찾습니다
+- **다양한 패턴 지원**: `/board/`, `/post/`, `/item/`, `/product/`, `/view/`, `/detail/` 등 일반적인 게시글 URL 패턴을 지원합니다
+- **상대/절대 URL 처리**: 상대 URL을 자동으로 절대 URL로 변환합니다
+
+### 2. 스마트 정보 추출
+- **판매자 정보 자동 탐지**: `.seller`, `.author`, `.writer`, `.user` 등 일반적인 판매자 정보 클래스를 자동으로 찾습니다
+- **가격 정보 자동 탐지**: 정규표현식을 사용하여 가격 패턴(원, ₩, $, 달러, 만원)을 자동으로 찾습니다
+- **물품명 자동 탐지**: 제목, 물품명, 상품명 등을 자동으로 추출합니다
+
+### 3. 엑셀 파일 관리
+- **일자별 시트 분리**: 수집 날짜별로 자동으로 시트 생성
+- **데이터 구조화**: 수집된 데이터를 체계적으로 정리
+- **자동 저장**: 실시간으로 엑셀 파일에 데이터 저장
+
+### 4. 사용자 인터페이스
+- **GUI 기반**: tkinter를 사용한 직관적인 사용자 인터페이스
+- **실시간 로그**: 스크래핑 진행 상황을 실시간으로 확인
+- **간편한 설정**: URL과 수집 개수만 설정하면 바로 사용 가능
+
+## 설치 방법
+
+### 1. 필요한 패키지 설치
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+pip install -r requirements.txt
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### 2. Chrome WebDriver 설치 (Selenium 사용 시)
+Selenium을 사용하려면 Chrome WebDriver가 필요합니다.
+- [Chrome WebDriver 다운로드](https://sites.google.com/chromium.org/driver/)
+- 다운로드한 파일을 시스템 PATH에 추가하거나 Python 스크립트와 같은 폴더에 저장
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## 사용 방법
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### 1. 프로그램 실행
+```bash
+python web_scraper_project.py
+```
 
-## Learn More
+### 2. 설정 탭에서 구성
+- **URL 입력**: 게시글 목록이 있는 웹사이트 주소 입력
+  - 예: `https://example.com/board`
+  - 예: `https://example.com/products`
+  - 예: `https://example.com/items`
+- **수집 설정**:
+  - 최대 수집 게시글 수 설정 (1~50개)
+- **엑셀 파일명**: 결과를 저장할 엑셀 파일명 입력
+- **옵션 설정**:
+  - Selenium 사용 여부 (동적 웹사이트인 경우 체크)
+  - 요청 간격 설정
 
-To learn more about Next.js, take a look at the following resources:
+### 3. 실행 탭에서 스크래핑
+- "스크래핑 시작" 버튼 클릭
+- 실시간 로그에서 진행 상황 확인
+- 완료 후 결과 확인
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## 지원하는 웹사이트 유형
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### 1. 일반적인 게시판 사이트
+- 커뮤니티 사이트
+- 중고거래 사이트
+- 쇼핑몰 상품 목록
+- 블로그 포스트 목록
 
-## Deploy on Vercel
+### 2. URL 패턴 예시
+```
+https://example.com/board/list
+https://example.com/post/items
+https://example.com/product/list
+https://example.com/item/view
+https://example.com/detail/list
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## 출력 파일 구조
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+생성되는 엑셀 파일은 다음과 같은 구조를 가집니다:
+
+```
+scraped_data.xlsx
+├── 2024-01-15 (시트)
+│   ├── seller: 판매자 정보
+│   ├── price: 가격 정보
+│   ├── product_name: 물품명/제목
+│   ├── url: 게시글 URL
+│   └── timestamp: 수집 시간
+├── 2024-01-16 (시트)
+└── ...
+```
+
+## 자동 탐지 기능
+
+### 1. 판매자 정보 탐지
+프로그램이 자동으로 찾는 판매자 정보 패턴:
+- `.seller`, `.author`, `.writer`, `.user`
+- `.member`, `.nickname`, `.username`
+- `[class*="seller"]`, `[class*="author"]` 등
+
+### 2. 가격 정보 탐지
+정규표현식으로 찾는 가격 패턴:
+- `숫자+원`: 10,000원, 5000원
+- `숫자+₩`: 10,000₩
+- `$숫자`: $100, $50
+- `숫자+달러`: 100달러
+- `숫자+만원`: 10만원
+
+### 3. 물품명/제목 탐지
+자동으로 찾는 제목 패턴:
+- `.product-name`, `.item-name`, `.title`
+- `.name`, `.subject`, `.heading`
+- `h1`, `h2`, `h3` 태그
+
+## 주의사항
+
+### 1. 웹사이트 이용약관 준수
+- 스크래핑 대상 웹사이트의 이용약관을 확인하세요
+- robots.txt 파일을 확인하여 허용된 범위 내에서 사용하세요
+- 과도한 요청으로 서버에 부하를 주지 않도록 주의하세요
+
+### 2. 기술적 제한사항
+- 일부 웹사이트는 스크래핑을 차단할 수 있습니다
+- 동적 콘텐츠는 Selenium을 사용해야 할 수 있습니다
+- 웹사이트 구조가 변경되면 스크래핑이 실패할 수 있습니다
+
+### 3. 데이터 정확성
+- 수집된 데이터의 정확성을 확인하세요
+- 필요에 따라 데이터 전처리를 수행하세요
+
+## 문제 해결
+
+### 1. 게시글 링크를 찾지 못하는 경우
+- URL이 게시글 목록 페이지인지 확인
+- 웹사이트가 일반적인 패턴을 사용하지 않는 경우
+- 동적 웹사이트인 경우 Selenium 사용 시도
+
+### 2. 정보 추출이 제대로 되지 않는 경우
+- 웹사이트의 HTML 구조가 일반적이지 않은 경우
+- 정보가 JavaScript로 동적 생성되는 경우 Selenium 사용
+- 수집된 데이터를 확인하여 필요시 수동 조정
+
+### 3. Selenium 오류가 발생하는 경우
+- Chrome WebDriver가 설치되어 있는지 확인
+- Chrome 브라우저 버전과 WebDriver 버전이 호환되는지 확인
+
+### 4. 엑셀 파일 저장 오류
+- 파일이 다른 프로그램에서 열려있지 않은지 확인
+- 저장 경로에 쓰기 권한이 있는지 확인
+
+## 라이선스
+
+이 프로젝트는 교육 및 개인 사용 목적으로 제작되었습니다. 상업적 사용 시 해당 웹사이트의 이용약관을 준수해주세요.
